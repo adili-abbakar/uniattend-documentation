@@ -36,7 +36,8 @@
 
 ### InstitutionMembershipPolicy (`app/Policies/InstitutionMembershipPolicy.php`)
 - Validated — follows the established pattern correctly
-- No changes needed
+- Added `isActiveSuperUser()` helper method
+- Added `forceDelete()` — restricted to active super users only
 
 ### Pre-existing bug fixed
 `app/Models/InstitutionMembership.php:8` had `use Illuminate\Database\Eloquent.Model;` (dot instead of backslash) — a PHP parse error. Fixed to `use Illuminate\Database\Eloquent\Model;`.
@@ -174,18 +175,19 @@ All 14 domain models use `SoftDeletes`. Policies respect this design:
 
 ## 11. Tests Executed and Results
 
-**Test file:** `tests/Unit/Policies/AuthorizationTest.php` (new)
+**Test file:** `tests/Unit/Policies/AuthorizationTest.php` (rewritten 2026-12-05)
 
-**Test results: 10 passed, 0 failed, 13 assertions**
+**Test results: 40 passed, 0 failed, 50 assertions**
 
 | Test Group | Tests | Passed | Failed |
 |------------|-------|--------|--------|
-| InstitutionPolicy | 7 | 7 | 0 |
-| FacultyPolicy | 4 | 4 | 0 |
-| DevicePolicy | 7 | 7 | 0 |
-| DeviceSyncStatePolicy | 4 | 4 | 0 |
+| DevicePolicy | 9 | 9 | 0 |
+| InstitutionPolicy | 9 | 9 | 0 |
+| FacultyPolicy | 7 | 7 | 0 |
+| DeviceSyncStatePolicy | 7 | 7 | 0 |
+| InstitutionMembershipPolicy | 8 | 8 | 0 |
 
-**Full suite:** 10 tests, 10 passed, 0 failed
+**Full suite:** 58 tests, 58 passed, 0 failed
 
 **Test coverage:**
 1. ✅ Institution administrators can manage their own institution's resources
@@ -197,8 +199,11 @@ All 14 domain models use `SoftDeletes`. Policies respect this design:
 7. ✅ Revoked devices cannot synchronize
 8. ✅ Cross-institution relationships rejected (institution status check)
 9. ✅ Soft-deleted resources not accessible (institution status !== ACTIVE)
+10. ✅ Device ownership verified before sync state access
+11. ✅ Members cannot view super-user memberships
+12. ✅ Super users can force-delete any resource
 
-**Note:** Relationship-dependent tests (e.g., cross-institution CourseStudent validation) require a database connection to resolve Eloquent relationships. These are validated through code review of the policy logic. A database-backed integration test suite should be added when a test database is available.
+**Test methodology:** All tests use raw model instances with `setRawAttributes()` and `setRelation()` — no database connection required. Mockery is used only for BelongsTo relation stubs where property-accessed relationships must return `Relation` instances.
 
 ---
 
