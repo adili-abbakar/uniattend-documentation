@@ -1,0 +1,229 @@
+erDiagram
+    institutions ||--o{ institution_memberships : "has many memberships"
+    institutions ||--o{ faculties : "has many faculties"
+    institutions ||--o{ academic_sessions : "has many academic sessions"
+    institutions ||--o{ students : "has many students"
+
+    users ||--o{ institution_memberships : "has many memberships"
+
+    institution_memberships ||--|| users : "belongs to user"
+    institution_memberships ||--|| institutions : "belongs to institution"
+    institution_memberships ||--o{ lecture_sessions : "teaches many lecture sessions"
+
+    faculties ||--o{ departments : "has many departments"
+    faculties ||--|| institutions : "belongs to institution"
+
+    departments ||--o{ academic_programs : "has many academic programs"
+    departments ||--|| faculties : "belongs to faculty"
+
+    academic_programs ||--o{ levels : "has many levels"
+    academic_programs ||--o{ students : "has many students"
+    academic_programs ||--|| departments : "belongs to department"
+
+    levels ||--o{ courses : "has many courses"
+    levels ||--|| academic_programs : "belongs to academic program"
+
+    academic_sessions ||--o{ semesters : "has many semesters"
+    academic_sessions ||--o{ students : "admits many students"
+    academic_sessions ||--|| institutions : "belongs to institution"
+
+    semesters ||--o{ course_students : "has many enrolments"
+    semesters ||--o{ lecture_sessions : "has many lecture sessions"
+    semesters ||--|| academic_sessions : "belongs to academic session"
+
+    students ||--o{ course_students : "has many enrolments"
+    students ||--|| academic_programs : "belongs to academic program"
+    students ||--|| institutions : "belongs to institution"
+    students }o--|| academic_sessions : "admitted in session (nullable)"
+
+    courses ||--o{ course_students : "has many enrolments"
+    courses ||--o{ lecture_sessions : "has many lecture sessions"
+    courses ||--|| levels : "belongs to level"
+
+    course_students ||--o{ attendance_records : "has many attendance records"
+    course_students ||--|| courses : "belongs to course"
+    course_students ||--|| students : "belongs to student"
+    course_students ||--|| semesters : "belongs to semester"
+
+    lecture_sessions ||--o{ attendance_records : "has many attendance records"
+    lecture_sessions ||--|| courses : "belongs to course"
+    lecture_sessions ||--|| semesters : "belongs to semester"
+    lecture_sessions ||--|| institution_memberships : "taught by membership"
+
+    institutions {
+        int id PK
+        string uuid UK
+        string name
+        string type
+        string email UK
+        string phone UK
+        string state
+        string country
+        string status
+        text address
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    users {
+        int id PK
+        string uuid UK
+        string name
+        string email UK
+        boolean is_super_user
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    institution_memberships {
+        int id PK
+        string uuid UK
+        int user_id FK
+        int institution_id FK
+        string role
+        string status
+        timestamp joined_at
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    faculties {
+        int id PK
+        string uuid UK
+        int institution_id FK
+        string name
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    departments {
+        int id PK
+        string uuid UK
+        int faculty_id FK
+        string name
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    academic_programs {
+        int id PK
+        string uuid UK
+        int department_id FK
+        string name
+        int duration
+        string qualification_level
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    academic_sessions {
+        int id PK
+        string uuid UK
+        int institution_id FK
+        string name
+        date start_date
+        date end_date
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    semesters {
+        int id PK
+        string uuid UK
+        int academic_session_id FK
+        string name
+        date start_date
+        date end_date
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    levels {
+        int id PK
+        string uuid UK
+        int academic_program_id FK
+        string name
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    students {
+        int id PK
+        string uuid UK
+        int academic_program_id FK
+        int institution_id FK
+        int admission_session_id FK
+        string name
+        string admission_number
+        string email
+        string phone
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    courses {
+        int id PK
+        string uuid UK
+        int level_id FK
+        string title
+        string code UK
+        int units
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    course_students {
+        int id PK
+        string uuid UK
+        int course_id FK
+        int student_id FK
+        int semester_id FK
+        string status
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    lecture_sessions {
+        int id PK
+        string uuid UK
+        int course_id FK
+        int semester_id FK
+        int institution_membership_id FK
+        int session_number
+        datetime start_at
+        datetime end_at
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
+
+    attendance_records {
+        int id PK
+        string uuid UK
+        int course_student_id FK
+        int lecture_session_id FK
+        datetime created_at
+        datetime updated_at
+        datetime deleted_at
+    }
