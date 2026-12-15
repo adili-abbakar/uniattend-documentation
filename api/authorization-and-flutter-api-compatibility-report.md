@@ -95,9 +95,10 @@ Laravel uses UUID as cross-system identity. Flutter uses integer local IDs for F
 
 API response for courses includes `is_active`. Flutter table has `is_active` INTEGER column — OK. But API response also needs `level_uuid` for relationship resolution.
 
-### 2.7 Medium: `AttendanceRecord` table missing `scanned_at` in some models
+### 2.7 Medium: `AttendanceRecord` table `scanned_at` and `updated_at` removed (RESOLVED)
 
-The sync contract specifies `scanned_at` in upload data. Flutter table has `scanned_at` TEXT NOT NULL — OK. But Laravel's `attendance_records` migration may not have `scanned_at` column (needs verification).
+**Previously:** Flutter table had `scanned_at` TEXT NOT NULL and `updated_at` TEXT NOT NULL.
+**Resolved (2026-12-15):** Both columns removed from Flutter attendance_records table and model. Laravel migration never had `scanned_at`; `updated_at` removed via migration `2026_12_15_000001_remove_updated_at_from_attendance_records.php`. Attendance records now use immutable design: `created_at` (recording time) + `deleted_at` (soft delete) only. Sync contract updated accordingly.
 
 ### 2.8 Medium: Flutter `LectureSession` table has `from_time`/`to_time` but API uses `start_at`/`end_at`
 
@@ -161,14 +162,13 @@ The sync contract mentions `status` on attendance_records is Flutter-local only 
 | 11 | `DeviceSyncStatePolicy::create` institution check | `DeviceSyncStatePolicy.php` | Sync state scoped incorrectly |
 | 12 | Flutter nullable FK columns should be NOT NULL | `academic_session_table.dart`, `level_table.dart` | Data integrity |
 | 13 | Policies not registered in AppServiceProvider | `AppServiceProvider.php` | Auto-discovery may fail |
-| 14 | `scanned_at` on Laravel attendance_records | Migration verification | Sync accuracy |
+| 14 | `scanned_at` on Laravel attendance_records | **RESOLVED** — never existed; Flutter columns removed; attendance immutable design implemented | Sync accuracy |
 
 ### P3 (Nice to have)
 
 | # | Issue | Location | Impact |
 |---|-------|----------|--------|
 | 15 | `from_time`/`to_time` vs `start_at`/`end_at` naming | Documentation only | Developer confusion |
-| 16 | Flutter `attendance_records` status column decision | Open decision | Participation monitoring |
 
 ---
 

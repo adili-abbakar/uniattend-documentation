@@ -14,7 +14,7 @@
 | API request validation | Implemented | `ApiRequest` base FormRequest with 4-field envelope |
 | API controllers | Not implemented | `app/Http/Controllers/Api/V1/` directories are empty |
 | API middleware | Not implemented | No API-specific middleware beyond Sanctum |
-| Flutter auth token storage | Implemented | `auth_tokens` table in SQLite (encrypted token + key) |
+| Flutter auth token storage | Implemented | `auth_tokens` table in SQLite (encrypted token + key); `SecureTokenStorage.getToken()` available as separate method |
 | Flutter API client | Not implemented | No HTTP client for API calls in Flutter |
 
 ### Authentication Model
@@ -46,6 +46,7 @@
 
 - **Token type:** Laravel Sanctum personal access token
 - **Storage:** Encrypted in Flutter SQLite `auth_tokens` table (encrypted_token + encryption_key)
+- **Retrieval:** `SecureTokenStorage.getToken()` method decrypts and returns the token
 - **Transmission:** `Authorization: Bearer <token>` header on all protected requests
 - **Expiration:** Configurable via `sanctum.expiration` (currently `null` = no expiration)
 - **Revocation:** Token can be revoked server-side; Flutter checks on next sync attempt

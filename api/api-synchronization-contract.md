@@ -453,3 +453,42 @@ Flutter must soft-delete local records with these UUIDs.
 ---
 
 No application code, migrations, models, or database schemas were modified during this documentation task. All endpoints are proposed/documented only. No controllers, routes, or implementations were created.
+---
+
+## 17. Conflict Resolution: Last Write Wins (LWW)
+
+### 17.1 General Strategy
+
+- Most recent legitimate update wins for mutable records.
+- UUIDs identify shared records across platforms.
+- Idempotent uploads preserved (duplicate UUID returns success if data matches).
+- Server-generated timestamps are authoritative for server-side changes.
+- Client timestamps must not blindly override authoritative server timestamps.
+- Device clock differences accounted for by using server time for conflict comparison.
+- **Equal timestamps:** Server record wins (deterministic: server version is authoritative).
+- **Soft-deleted records:** A soft-deleted record cannot be resurrected by an older update. If `deleted_at` is set on server and client sends an update with `updated_at` older than `deleted_at`, the deletion wins.
+
+### 17.2 Attendance Record Exception
+
+Attendance records are **immutable** after creation.
+
+- Once created, an attendance record cannot be edited.
+- Incorrect attendance is corrected by soft-deleting the incorrect record.
+- A replacement record may be created if necessary.
+- Duplicate attendance prevented by unique constraint on `(course_student_id, lecture_session_id)`.
+- Synchronization must not blindly overwrite existing attendance records.
+- Upload of an attendance record with an existing UUID returns success (idempotent) if data matches; otherwise 409 `SYNC_CONFLICT`.
+
+### 17.3 Attendance Timestamp Design
+
+- `created_at`: Original time attendance was recorded.
+- `deleted_at`: Time the record was soft-deleted (if applicable).
+- No `scanned_at` column.
+- No `updated_at` column (attendance records are immutable).
+- When offline records are synchronized later, `created_at` preserves the original recording time (client-provided, trusted for creation timestamp only).
+
+### 17.4 LWW Implementation Notes
+
+- Laravel: compare `updated_at` (server) vs client-provided `updated_at`. If client's is newer, apply update; otherwise return conflict.
+- For equal timestamps: server wins.
+- For soft-deleted records: if server `deleted_at` is set and client `updated_at` < server `deleted_at`, deletion wins.

@@ -143,7 +143,7 @@
 | lecture_session_id | INTEGER | NO | — | — | — | `lecture_sessions(id)` | — |
 | student_id | INTEGER | NO | — | — | — | `students(id)` | — |
 | status | TEXT | NO | 'present' | — | — | — | — |
-| scanned_at | TEXT | NO | — | — | — | — | — |
+| created_at | TEXT | NO | — | — | — | — | — |
 
 - **FKs:** `lecture_session_id → lecture_sessions(id)` ON UPDATE CASCADE, ON DELETE CASCADE; `student_id → students(id)` ON UPDATE CASCADE, ON DELETE RESTRICT
 - **Unique:** `(lecture_session_id, student_id)`
@@ -708,7 +708,7 @@
 | Student | `student_id → students` RESTRICT | `course_student_id → course_students` RESTRICT | Laravel links to course_student, not student | **Requires attention** — fundamental relationship change |
 | Lecture session | `lecture_session_id → lecture_sessions` CASCADE | `lecture_session_id → lecture_sessions` RESTRICT | Flutter CASCADE, Laravel RESTRICT | **Requires attention** |
 | Status | `status TEXT DEFAULT 'present'` | None (no status column) | Laravel has no status | **Requires attention** — Laravel may add this |
-| Scanned at | `scanned_at TEXT NOT NULL` | None (no scanned_at) | Laravel has no scanned_at | **Requires attention** — Laravel may add this |
+| Recorded at | `created_at TEXT NOT NULL` | None (no scanned_at) | Laravel has no scanned_at | **Aligned** — both use created_at for recording time |
 | Timestamps | None (no `created_at`/`updated_at`) | `created_at`, `updated_at` | Flutter missing timestamps | **Requires attention** |
 | UUID | No | Yes | Missing in Flutter | **Requires attention** |
 | Soft delete | No | `deleted_at` | Missing in Flutter | **Requires attention** |
@@ -760,7 +760,7 @@ None. All 7 Flutter tables have corresponding Laravel tables:
 
 **Current state — Flutter:**
 - `created_at` and `updated_at` exist on 6 of 7 tables
-- `attendance_records` has NEITHER `created_at` nor `updated_at` (only `scanned_at`)
+- `attendance_records` has `created_at` and `deleted_at` only (immutable design; no `scanned_at`, no `updated_at`)
 - Timestamps stored as local `DateTime.toIso8601String()` (no UTC normalization)
 - No `deleted_at` on any table
 

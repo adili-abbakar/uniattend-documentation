@@ -542,9 +542,8 @@ Comprehensive reference for all database tables, columns, keys, constraints, ind
 | course_student_id | bigint | NO | — | INTEGER | NO | — | FK → course_students(id) |
 | lecture_session_id | bigint | NO | — | INTEGER | NO | — | FK → lecture_sessions(id) |
 | status | MISSING | — | — | TEXT | NO | — | |
-| scanned_at | MISSING | — | — | TEXT | NO | — | |
 | created_at | timestamp | NO | CURRENT_TIMESTAMP | TEXT | NO | — | |
-| updated_at | timestamp | NO | CURRENT_TIMESTAMP | TEXT | NO | — | |
+| updated_at | timestamp | NO | CURRENT_TIMESTAMP | REMOVED v6 | — | — | |
 | deleted_at | timestamp | YES | — | TEXT | YES | — | |
 
 **Foreign keys:**
@@ -562,9 +561,13 @@ Comprehensive reference for all database tables, columns, keys, constraints, ind
 - `attendance_records` →1 `lecture_sessions` (lecture_session_id)
 
 **Business rules:**
-- Attendance represents successful presence only in Flutter v2 (no participation tracking).
+- Attendance represents successful presence only (no participation tracking).
 - A student can have at most one attendance record per lecture session (composite unique).
-- Flutter adds `status` (enum `present`) and `scanned_at` columns not in Laravel.
+- **Attendance records are immutable after creation.** Once created, an attendance record cannot be edited.
+- Incorrect attendance is corrected by soft-deleting the incorrect record (`deleted_at` set).
+- A replacement record may be created if necessary.
+- Duplicate attendance is prevented by unique constraint on `(course_student_id, lecture_session_id)`.
+- **Timestamp design:** `created_at` represents when attendance was recorded (original recording time). `deleted_at` represents soft deletion. No `scanned_at`. No `updated_at` for attendance records.
 - Student identity is obtained through course_student → student relationship.
 
 ---

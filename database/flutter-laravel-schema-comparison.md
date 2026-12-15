@@ -347,16 +347,15 @@ auth_tokens
 | course_student_id | bigint FK NOT NULL restrict | INTEGER FK NOT NULL restrict | Match |
 | lecture_session_id | bigint FK NOT NULL restrict | INTEGER FK NOT NULL restrict | Match |
 | status | MISSING | TEXT NOT NULL | Flutter extra |
-| scanned_at | MISSING | TEXT NOT NULL | Flutter extra |
 | created_at | timestamp NOT NULL | TEXT NOT NULL | Type differs |
-| updated_at | timestamp NOT NULL | TEXT NOT NULL | Type differs |
+| updated_at | timestamp NOT NULL | REMOVED v6 | **Aligned** (removed) |
 | deleted_at | timestamp NULL | TEXT NULL | Type differs |
 
 **Unique constraints:**
 - `uuid` (both)
 - `(course_student_id, lecture_session_id)` composite (both)
 
-**Differences:** Flutter adds `status` (TEXT, value 'present') and `scanned_at` (TEXT NOT NULL) columns not in Laravel.
+**Differences:** Flutter adds `status` (TEXT, value 'present') column not in Laravel. **Both platforms now align on immutable attendance design:** `created_at` (recording time) + `deleted_at` (soft delete); no `scanned_at`, no `updated_at`.
 
 ---
 
@@ -535,7 +534,7 @@ Both platforms implement soft deletes on all 14 shared domain tables. Laravel au
 - **9 missing unique constraints** in Flutter could allow duplicate data that would conflict with Laravel constraints during sync
 - **2 nullability differences** could cause FK constraint violations when syncing
 - **Time model divergence** on `lecture_sessions` requires mapping logic
-- **Flutter-only columns** on `attendance_records` (`status`, `scanned_at`) have no Laravel equivalent — sync direction and conflict resolution need definition
+- **Flutter-only columns** on `attendance_records` (`status`) has no Laravel equivalent — sync direction and conflict resolution need definition
 
 ### Intentional differences (by design)
 

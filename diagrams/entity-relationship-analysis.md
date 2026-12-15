@@ -263,7 +263,7 @@ Total relationships in shared domain: **17 foreign key relationships**
 | course_student_id | int FK restrict NOT NULL | int FK restrict NOT NULL | Same |
 | lecture_session_id | int FK restrict NOT NULL | int FK restrict NOT NULL | Same |
 | status | **Missing** | string NOT NULL | Flutter adds status |
-| scanned_at | **Missing** | text NOT NULL | Flutter adds scanned timestamp |
+| created_at | **Present** | timestamp NOT NULL | Records when attendance was created (immutable) |
 | unique(course_student_id, lecture_session_id) | Yes | Yes | Same |
 | created_at/updated_at | timestamp NOT NULL | text NOT NULL | Type differs |
 | deleted_at | timestamp nullable | text nullable | Type differs |
@@ -365,7 +365,7 @@ The following unique constraints exist in Laravel but are **missing** from Flutt
 | Missing unique constraints | Medium | 9 unique constraints from Laravel missing in Flutter |
 | Missing columns (enum fields, timestamps, etc.) | Medium | Multiple columns absent from Flutter schema |
 | Nullability differences | Low | 2 FK columns nullable in Flutter but NOT NULL in Laravel |
-| Flutter-only attendance columns | Low | `status`, `scanned_at` exist in Flutter but not Laravel |
+| Flutter-only attendance columns | Low | `status` exists in Flutter but not Laravel; `scanned_at` removed (immutable design) |
 | Platform-specific tables | Informational | devices/device_sync_states (Laravel), auth_tokens (Flutter) |
 | Enum vs string representation | Low | Laravel uses DB enums; Flutter uses TEXT |
 
