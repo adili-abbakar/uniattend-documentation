@@ -413,7 +413,7 @@ Flutter must soft-delete local records with these UUIDs.
 
 ### Implemented
 - `ApiResponse` helper with 4-field envelope
-- `ErrorCode` class (19 constants)
+- `ErrorCode` class (22 constants)
 - `ApiRequest` base FormRequest
 - `BusinessRuleException`, `SynchronizationException`
 - Device and DeviceSyncState models

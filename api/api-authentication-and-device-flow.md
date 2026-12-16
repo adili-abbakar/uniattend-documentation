@@ -10,7 +10,7 @@
 | Token-based API auth | Not implemented | No API login endpoint exists; `routes/api/v1.php` is empty |
 | Session-based auth | Implemented | Web routes use session guard (`auth:sanctum` middleware) |
 | API response envelope | Implemented | `ApiResponse` helper with 4-field envelope |
-| Error codes | Defined | `ErrorCode` class with 19 constants |
+| Error codes | Defined | `ErrorCode` class with 22 constants |
 | API request validation | Implemented | `ApiRequest` base FormRequest with 4-field envelope |
 | API controllers | Not implemented | `app/Http/Controllers/Api/V1/` directories are empty |
 | API middleware | Not implemented | No API-specific middleware beyond Sanctum |
@@ -185,7 +185,7 @@ Synchronization is triggered:
 
 ### Implemented
 - ApiResponse helper with 4-field envelope (status, message, data, errors)
-- ErrorCode class with 19 constants
+- ErrorCode class with 22 constants
 - ApiRequest base FormRequest with validation error formatting
 - BusinessRuleException and SynchronizationException classes
 - Device and DeviceSyncState Eloquent models

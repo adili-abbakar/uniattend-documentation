@@ -836,7 +836,7 @@
 
 ### Already Implemented (Laravel)
 - ApiResponse helper (success/failure/partial/unauthenticated/forbidden/notFound/validationFailure/conflict/tooManyRequests/serverError/serviceUnavailable)
-- ErrorCode class (19 constants)
+- ErrorCode class (22 constants)
 - ApiRequest base FormRequest with 4-field envelope
 - BusinessRuleException and SynchronizationException
 - Device and DeviceSyncState models
