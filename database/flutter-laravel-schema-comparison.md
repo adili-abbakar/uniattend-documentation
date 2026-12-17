@@ -346,7 +346,6 @@ auth_tokens
 | uuid | varchar(36) UK NOT NULL | TEXT UK NOT NULL | Match |
 | course_student_id | bigint FK NOT NULL restrict | INTEGER FK NOT NULL restrict | Match |
 | lecture_session_id | bigint FK NOT NULL restrict | INTEGER FK NOT NULL restrict | Match |
-| status | MISSING | TEXT NOT NULL | Flutter extra |
 | created_at | timestamp NOT NULL | TEXT NOT NULL | Type differs |
 | updated_at | timestamp NOT NULL | REMOVED v6 | **Aligned** (removed) |
 | deleted_at | timestamp NULL | TEXT NULL | Type differs |
@@ -355,7 +354,7 @@ auth_tokens
 - `uuid` (both)
 - `(course_student_id, lecture_session_id)` composite (both)
 
-**Differences:** Flutter adds `status` (TEXT, value 'present') column not in Laravel. **Both platforms now align on immutable attendance design:** `created_at` (recording time) + `deleted_at` (soft delete); no `scanned_at`, no `updated_at`.
+**Differences:** Both platforms align on immutable attendance design: `created_at` (recording time) + `deleted_at` (soft delete); no `status`, no `scanned_at`, no `updated_at`.
 
 ---
 
@@ -474,10 +473,10 @@ Both platforms implement soft deletes on all 14 shared domain tables. Laravel au
 
 | Table | Extra Columns |
 |-------|--------------|
-| students | full_name (replaces `name`) |
+| students | (none) |
 | semesters | value (replaces `name`) |
 | lecture_sessions | lecture_date, from_time, to_time, duration_minutes, week_number, status, started_at |
-| attendance_records | status, scanned_at |
+| attendance_records | (none) |
 
 ### Nullability differences
 

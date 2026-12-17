@@ -391,33 +391,21 @@ Flutter uses `lecture_date` (TEXT) + `from_time`/`to_time` (TEXT) + `duration_mi
 | uuid | varchar(36) UK NOT NULL | TEXT UK NOT NULL | Required shared | Keep as-is |
 | course_student_id | bigint FK NOT NULL restrict | INTEGER FK NOT NULL restrict | Required shared | Keep as-is |
 | lecture_session_id | bigint FK NOT NULL restrict | INTEGER FK NOT NULL restrict | Required shared | Keep as-is |
-| status | MISSING | TEXT NOT NULL | Flutter-specific | **Promote to shared or keep local?** |
-| scanned_at | MISSING | TEXT NOT NULL | Flutter-specific | **Promote to shared or keep local?** |
 | created_at | timestamp | TEXT | Required shared | Keep TEXT |
 | updated_at | timestamp | TEXT | Required shared | Keep TEXT |
 | deleted_at | timestamp NULL | TEXT NULL | Required shared | Keep TEXT NULL |
 
 **Analysis:**
 
-Laravel's `attendance_records` has only FKs and timestamps — no `status` or `scanned_at`. This means Laravel records attendance as a binary presence/absence (existence of a record = present).
+Laravel's `attendance_records` has only FKs and timestamps — no `status` or `scanned_at`. Flutter's `attendance_records` had a `status` column (hardcoded to 'present') which was removed per ND-001. Flutter never had `scanned_at`.
 
-Flutter adds:
-- `status` — currently hardcoded to 'present' (AttendanceRecordStatus enum has only one value)
-- `scanned_at` — timestamp of when attendance was scanned
+Both platforms now align on immutable attendance design: existence of a record = present. `created_at` records when attendance was taken. No `status`, no `scanned_at`, no `updated_at` on either platform.
 
-**Classification:**
-- `scanned_at`: **Required shared** — needed for accurate sync (when was attendance recorded). Should be added to Laravel.
-- `status`: **Flutter-specific** — currently only 'present'. If participation monitoring is not introduced (per restrictions), this should remain Flutter-local or be promoted with a fixed value.
+**Classification:** No Flutter-specific columns remain on attendance_records. Both platforms are aligned.
 
-**Recommendation:**
-1. Add `scanned_at` (TEXT NULL) to Laravel's `attendance_records` migration — this is a shared domain field needed for sync accuracy.
-2. Keep Flutter's `status` as Flutter-local (value 'present') — do not promote to shared unless participation tracking is agreed upon (it is not, per restrictions).
-3. Flutter's `scanned_at` should be synced to Laravel's `scanned_at` once added.
+**Recommendation:** No changes needed. Attendance record structure is already consistent across both platforms.
 
-**Migration required:** Yes — Laravel migration needs `scanned_at` column; Flutter keeps existing columns.
-**Data backfill:** Laravel existing records get NULL `scanned_at`.
-
-**Approval required: YES — whether to add `scanned_at` to Laravel, and whether Flutter's `status` remains local-only.**
+**Migration required:** No.
 
 ---
 
@@ -494,7 +482,7 @@ Flutter adds:
 
 **lecture_sessions:** uuid, course_id(FK), semester_id(FK), institution_membership_id(FK), session_number, start_at(null), end_at(null), week_number(local), status(local), started_at(local), UK(course_id, semester_id, session_number)
 
-**attendance_records:** uuid, course_student_id(FK), lecture_session_id(FK), scanned_at(null), UK(course_student_id, lecture_session_id)
+**attendance_records:** uuid, course_student_id(FK), lecture_session_id(FK), UK(course_student_id, lecture_session_id)
 
 ---
 
@@ -530,7 +518,7 @@ SQLite does not support `ALTER COLUMN` or `DROP COLUMN` directly. All column typ
 
 ### Laravel migration strategy
 
-Only one change proposed: add `scanned_at` (TEXT NULL) to `attendance_records`. This is a standard `ALTER TABLE ... ADD COLUMN` in MySQL — no data loss.
+No schema changes needed — attendance_records is already aligned across both platforms.
 
 ---
 
@@ -545,10 +533,10 @@ Only one change proposed: add `scanned_at` (TEXT NULL) to `attendance_records`. 
 
 ### Priority 2: Attendance record structure
 
-**Question:** Should `scanned_at` be added to Laravel's `attendance_records` as a shared field? Should Flutter's `status` (currently only 'present') remain Flutter-local or be promoted to shared?
+**Question:** None — attendance record structure is already aligned across both platforms (existence of a record = present).
 
-- **Recommendation:** Add `scanned_at` to Laravel; keep `status` Flutter-local.
-- **Alternative:** Add both `scanned_at` and `status` to Laravel.
+- **Recommendation:** No changes needed.
+- **Alternative:** N/A.
 
 ### Priority 3: Students field name (`name` vs `full_name`)
 
@@ -596,7 +584,6 @@ Only one change proposed: add `scanned_at` (TEXT NULL) to `attendance_records`. 
 
 | Change | Count |
 |--------|-------|
-| Add `scanned_at` to attendance_records | 1 column |
 | Add unique constraints | Already present (no changes needed) |
 
 ### No changes needed
