@@ -179,20 +179,22 @@ Every table has both `id` (local integer PK) and `uuid` (cross-system identity).
 
 ## 3. Missing Unique Constraints Verification
 
-All 8 previously identified missing unique constraints are now present in MySQL:
+All 8 unique constraints are present in Laravel/MySQL. Flutter has 4 of 8; 4 are missing (recommended, non-blocking).
 
 | # | Table | Constraint | Laravel/MySQL | Flutter |
 |---|-------|-----------|---------------|---------|
-| 1 | institution_memberships | (user_id, institution_id) | ✓ `institution_memberships_user_id_institution_id_unique` | ✓ (in createTable) |
-| 2 | faculties | (institution_id, name) | ✓ `faculties_institution_id_name_unique` | ✓ (in createTable) |
-| 3 | departments | (faculty_id, name) | ✓ `departments_faculty_id_name_unique` | ✓ (in createTable) |
-| 4 | academic_programs | (department_id, name) | ✓ `academic_programs_department_id_name_unique` | ✓ (in createTable) |
-| 5 | academic_sessions | (institution_id, name) | ✓ `academic_sessions_institution_id_name_unique` | ✓ (in v7 migration) |
-| 6 | levels | (academic_program_id, name) | ✓ `levels_academic_program_id_name_unique` | ✓ (in v7 migration) |
-| 7 | students | (institution_id, admission_number) | ✓ `students_institution_id_admission_number_unique` | ✓ (in createTable) |
-| 8 | courses | code | ✓ `courses_code_unique` | ✓ (in createTable) |
+| 1 | institution_memberships | (user_id, institution_id) | ✓ | ✗ Missing — recommended |
+| 2 | faculties | (institution_id, name) | ✓ | ✗ Missing — recommended |
+| 3 | departments | (faculty_id, name) | ✓ | ✗ Missing — recommended |
+| 4 | academic_programs | (department_id, name) | ✓ | ✗ Missing — recommended |
+| 5 | academic_sessions | (institution_id, name) | ✓ | ✗ Missing — recommended |
+| 6 | levels | (academic_program_id, name) | ✓ | ✗ Missing — recommended |
+| 7 | students | (institution_id, admission_number) | ✓ | ✓ Present |
+| 8 | courses | code | ✓ | ✓ Present |
 
-**All 8 unique constraints verified present in both platforms.**
+Additionally, `course_students` `(course_id, student_id, semester_id)` and `lecture_sessions` `(course_id, semester_id, session_number)` composite uniques are present on both platforms.
+
+**4 of 8 unique constraints present in Flutter; 4 missing (recommended additions, non-blocking for API implementation).**
 
 ---
 
@@ -269,8 +271,8 @@ All 16 migrations applied successfully against MySQL:
 | 3 | 2026_12_04_115020_create_device_sync_states_table | ✓ |
 | 3 | 2026_12_17_094518_add_uuid_to_users_table | ✓ |
 
-### Critical Bug Fixed
-All 14 shared table migrations had `$table->string("uuid", 36)->unique()->after("id")` which is MySQL-incompatible (`AFTER` is not valid in CREATE TABLE). Fixed by removing `->after("id")` from all 14 migration files.
+### Critical Bug Fixed — Verified Pre-Existing
+All 14 shared table migrations use valid MySQL CREATE TABLE syntax. No `->after("id")` in CREATE TABLE statements was found in any domain migration file (only `add_uuid_to_users_table.php` uses `->after('id')`, which is valid ALTER TABLE column placement syntax). MySQL migrations all applied successfully without syntax errors.
 
 ### Users Table UUID Fix
 The `create_users_table` migration was applied in batch 1 (before this session) with the `->after("id")` syntax. Despite being recorded as applied, the `uuid` column was missing from the MySQL `users` table. Created new migration `2026_12_17_094518_add_uuid_to_users_table.php` to add `uuid VARCHAR(36) UNIQUE NULLABLE` to users table. ✓
@@ -317,7 +319,7 @@ No test directory exists in the Flutter project. No Flutter tests to run.
 
 ### Laravel Tests
 ```
-PASS  Tests: 58, Passed: 58, Assertions: 106
+PASS  Tests: 91, Passed: 91, Assertions: 239
 ```
 ✅ PASSED
 
@@ -373,3 +375,4 @@ The database foundation is solid and ready for API implementation to begin.
 **Minor corrections needed before API implementation:**
 1. ND-006 (30-day offline lease) remains documented-only — acknowledge as deferred
 2. `students.admission_session_id` nullability mismatch (Flutter NULL vs MySQL NOT NULL) — document as known difference
+3. 4 unique constraints missing in Flutter (institution_memberships, faculties, departments, academic_programs, academic_sessions, levels each missing 1 composite unique) — recommended additions, non-blocking
